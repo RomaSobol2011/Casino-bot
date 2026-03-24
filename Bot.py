@@ -75,12 +75,12 @@ def play_game(user_id, bet):
     users[user_id] = balance
 
     text = (
-        f"🎰 <b>Slot</b>\n\n"
-        f"Ставка: <b>{bet}$</b>\n"
-        f"Результат: {result}\n"
-        f"Выигрыш: <b>{win}$</b>\n"
-        f"Баланс: <b>{balance}$</b>\n"
-        f"Джекпот: <b>{jackpot}$</b>"
+        f"🎰 Slot\n\n"
+        f"Ставка: {bet}$\n"
+        f"Результат: {' | '.join(result)}\n\n"
+        f"Выигрыш: {win}$\n"
+        f"Баланс: {balance}$\n"
+        f"Джекпот: {jackpot}$"
     )
     return text, None
 
@@ -89,16 +89,15 @@ def play_game(user_id, bet):
 def start(message):
     user_id = message.from_user.id
     text = (
-        f"🎰 <b>Slot</b>\n\n"
+        f"🎰 Slot\n\n"
         f"Привет, {message.from_user.full_name}\n"
-        f"Баланс: <b>{get_balance(user_id)}$</b>\n"
-        f"Джекпот: <b>{jackpot}$</b>"
+        f"Баланс: {get_balance(user_id)}$\n"
+        f"Джекпот: {jackpot}$"
     )
     bot.send_message(
         message.chat.id,
         text,
-        reply_markup=get_menu(),
-        parse_mode="HTML"
+        reply_markup=get_menu()
     )
 
 
@@ -106,18 +105,22 @@ def process_custom_bet(message, user_id):
     if message.from_user.id != user_id:
         return
 
-    text = message.text.strip()
+    text_value = message.text.strip()
 
-    if text.lower() in ["отмена", "/cancel", "cancel"]:
-        bot.send_message(message.chat.id, "Ставка отменена.", reply_markup=get_menu())
+    if text_value.lower() in ["отмена", "/cancel", "cancel"]:
+        bot.send_message(
+            message.chat.id,
+            "Ставка отменена.",
+            reply_markup=get_menu()
+        )
         return
 
     try:
-        bet = int(text)
+        bet = int(text_value)
     except ValueError:
         msg = bot.send_message(
             message.chat.id,
-            f"Введи число от {MIN_BET} и выше."
+            f"Введи число от {MIN_BET}$ и выше.\n"
             f"Или напиши: отмена"
         )
         bot.register_next_step_handler(msg, process_custom_bet, user_id)
@@ -128,8 +131,8 @@ def process_custom_bet(message, user_id):
     if error:
         msg = bot.send_message(
             message.chat.id,
-            f"{error}"
-                 f"Попробуй ещё раз или напиши: отмена"
+            f"{error}\n"
+            f"Попробуй ещё раз или напиши: отмена"
         )
         bot.register_next_step_handler(msg, process_custom_bet, user_id)
         return
@@ -137,8 +140,7 @@ def process_custom_bet(message, user_id):
     bot.send_message(
         message.chat.id,
         result_text,
-        reply_markup=get_menu(),
-        parse_mode="HTML"
+        reply_markup=get_menu()
     )
 
 
@@ -149,12 +151,12 @@ def callback_worker(call):
 
     if data == "balance":
         bot.edit_message_text(
-            f"Баланс: <b>{get_balance(user_id)}$</b>"
-            f"Джекпот: <b>{jackpot}$</b>",
+            f"🎰 Slot\n\n"
+            f"Баланс: {get_balance(user_id)}$\n"
+            f"Джекпот: {jackpot}$",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
-            reply_markup=get_menu(),
-            parse_mode="HTML"
+            reply_markup=get_menu()
         )
         bot.answer_callback_query(call.id)
         return
@@ -168,8 +170,7 @@ def callback_worker(call):
             f"Минимальная ставка = {MIN_BET}$",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
-            reply_markup=get_menu(),
-            parse_mode="HTML"
+            reply_markup=get_menu()
         )
         bot.answer_callback_query(call.id)
         return
@@ -177,7 +178,9 @@ def callback_worker(call):
     if data == "custom_bet":
         msg = bot.send_message(
             call.message.chat.id,
-            f"Введи свою ставку.\nМинимум: {MIN_BET}$\nДля отмены напиши: отмена"
+            f"Введи свою ставку.\n"
+            f"Минимум: {MIN_BET}$\n"
+            f"Для отмены напиши: отмена"
         )
         bot.register_next_step_handler(msg, process_custom_bet, user_id)
         bot.answer_callback_query(call.id)
@@ -196,11 +199,14 @@ def callback_worker(call):
             result_text,
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
-            reply_markup=get_menu(),
-            parse_mode="HTML"
+            reply_markup=get_menu()
         )
         bot.answer_callback_query(call.id)
         return
+
+
+
+
 
 
 bot.infinity_polling()
